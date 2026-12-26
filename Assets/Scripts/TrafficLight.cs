@@ -52,7 +52,7 @@ public class TrafficLight : MonoBehaviour
         float along = Vector3.Dot(relative, direction);
         float across = Vector3.Dot(relative, right);
         bool crossed = previousAlong < EntryLine && along >= EntryLine && along < 0f;
-        if (red && crossed && across > 0f && across < 6f) car.AddPenalty("Ïðîåçä íà êðàñíûé ñâåò", 5);
+        if (red && crossed && across > 0f && across < 6f) car.AddPenalty("ÐŸÑ€Ð¾ÐµÐ·Ð´ Ð½Ð° ÐºÑ€Ð°ÑÐ½Ñ‹Ð¹ ÑÐ²ÐµÑ‚", 5);
         previousAlong = along;
     }
 }

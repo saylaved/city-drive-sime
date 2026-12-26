@@ -84,7 +84,7 @@ public class CarController : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.T))
         {
             Automatic = !Automatic;
-            Show(Automatic ? "Автоматическая коробка" : "Механическая коробка");
+            Show(Automatic ? "РђРІС‚РѕРјР°С‚РёС‡РµСЃРєР°СЏ РєРѕСЂРѕР±РєР°" : "РњРµС…Р°РЅРёС‡РµСЃРєР°СЏ РєРѕСЂРѕР±РєР°");
         }
         if (Input.GetKeyDown(KeyCode.I))
         {
@@ -103,7 +103,7 @@ public class CarController : MonoBehaviour
     {
         if (!Automatic && ClutchPedal < 0.6f)
         {
-            Show("Выжмите сцепление (левый Shift)");
+            Show("Р’С‹Р¶РјРёС‚Рµ СЃС†РµРїР»РµРЅРёРµ (Р»РµРІС‹Р№ Shift)");
             return;
         }
         // In automatic mode Q and E move the selector between R, N and D.
@@ -111,7 +111,7 @@ public class CarController : MonoBehaviour
                                : Mathf.Clamp(Gear + step, -1, Ratios.Length);
         if (target == -1 && SpeedKmh > 5f)
         {
-            Show("Сначала остановитесь");
+            Show("РЎРЅР°С‡Р°Р»Р° РѕСЃС‚Р°РЅРѕРІРёС‚РµСЃСЊ");
             return;
         }
         Gear = target;
@@ -134,7 +134,7 @@ public class CarController : MonoBehaviour
         if (EngineOn && !Automatic && grip > 0.6f && Rpm < StallRpm)
         {
             EngineOn = false;
-            Show("Двигатель заглох. Нажмите I");
+            Show("Р”РІРёРіР°С‚РµР»СЊ Р·Р°РіР»РѕС…. РќР°Р¶РјРёС‚Рµ I");
         }
 
         float torque = 0f;
@@ -185,14 +185,14 @@ public class CarController : MonoBehaviour
     {
         speedingTime = SpeedKmh > SpeedLimit + 5f ? speedingTime + Time.deltaTime : 0f;
         if (speedingTime < 3f) return;
-        AddPenalty("Превышение скорости", 3);
+        AddPenalty("РџСЂРµРІС‹С€РµРЅРёРµ СЃРєРѕСЂРѕСЃС‚Рё", 3);
         speedingTime = -7f;
     }
 
     void OnCollisionEnter(Collision collision)
     {
         if (collision.relativeVelocity.magnitude > 3f && Mathf.Abs(collision.GetContact(0).normal.y) < 0.5f)
-            AddPenalty("Столкновение", 5);
+            AddPenalty("РЎС‚РѕР»РєРЅРѕРІРµРЅРёРµ", 5);
     }
 
     public void AddPenalty(string reason, int points)

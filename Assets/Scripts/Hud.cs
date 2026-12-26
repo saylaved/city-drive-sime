@@ -4,9 +4,9 @@ using UnityEngine;
 public class Hud : MonoBehaviour
 {
     const string Controls =
-        "ЗАРЕЧЬЕ\n\nW / S  газ / тормоз\nA / D  руль\nE / Q  передача выше / ниже\n" +
-        "Shift  сцепление\nПробел  ручник\nT  автомат / механика\nI  двигатель\n" +
-        "Z / X  поворотники\nH  фары\nC  камера\nN  день / ночь\nR  вернуться на старт\nF1  скрыть подсказку";
+        "Р—РђР Р•Р§Р¬Р•\n\nW / S  РіР°Р· / С‚РѕСЂРјРѕР·\nA / D  СЂСѓР»СЊ\nE / Q  РїРµСЂРµРґР°С‡Р° РІС‹С€Рµ / РЅРёР¶Рµ\n" +
+        "Shift  СЃС†РµРїР»РµРЅРёРµ\nРџСЂРѕР±РµР»  СЂСѓС‡РЅРёРє\nT  Р°РІС‚РѕРјР°С‚ / РјРµС…Р°РЅРёРєР°\nI  РґРІРёРіР°С‚РµР»СЊ\n" +
+        "Z / X  РїРѕРІРѕСЂРѕС‚РЅРёРєРё\nH  С„Р°СЂС‹\nC  РєР°РјРµСЂР°\nN  РґРµРЅСЊ / РЅРѕС‡СЊ\nR  РІРµСЂРЅСѓС‚СЊСЃСЏ РЅР° СЃС‚Р°СЂС‚\nF1  СЃРєСЂС‹С‚СЊ РїРѕРґСЃРєР°Р·РєСѓ";
 
     public CarController car;
     bool showControls = true;
@@ -26,11 +26,11 @@ public class Hud : MonoBehaviour
 
         GUI.Box(new Rect(width / 2 - 260, 920, 520, 135), "");
         GUI.Label(new Rect(width / 2 - 250, 925, 200, 80), $"{car.SpeedKmh:0}", large);
-        GUI.Label(new Rect(width / 2 - 185, 1000, 120, 40), "км/ч", text);
+        GUI.Label(new Rect(width / 2 - 185, 1000, 120, 40), "РєРј/С‡", text);
         GUI.Label(new Rect(width / 2 - 50, 925, 100, 80), GearName(), large);
-        GUI.Label(new Rect(width / 2 + 70, 935, 180, 40), $"{car.Rpm:0} об/мин", text);
-        GUI.Label(new Rect(width / 2 + 70, 970, 180, 40), $"Штраф: {car.PenaltyPoints}", text);
-        string state = !car.EngineOn ? "Двигатель выкл." : car.Handbrake ? "Ручник" : car.Automatic ? "Автомат" : "Механика";
+        GUI.Label(new Rect(width / 2 + 70, 935, 180, 40), $"{car.Rpm:0} РѕР±/РјРёРЅ", text);
+        GUI.Label(new Rect(width / 2 + 70, 970, 180, 40), $"РЁС‚СЂР°С„: {car.PenaltyPoints}", text);
+        string state = !car.EngineOn ? "Р”РІРёРіР°С‚РµР»СЊ РІС‹РєР»." : car.Handbrake ? "Р СѓС‡РЅРёРє" : car.Automatic ? "РђРІС‚РѕРјР°С‚" : "РњРµС…Р°РЅРёРєР°";
         GUI.Label(new Rect(width / 2 + 70, 1005, 180, 40), state, text);
         if (car.LeftOn) GUI.Label(new Rect(width / 2 - 330, 950, 60, 70), "<color=#ffb020><</color>", large);
         if (car.RightOn) GUI.Label(new Rect(width / 2 + 270, 950, 60, 70), "<color=#ffb020>></color>", large);
