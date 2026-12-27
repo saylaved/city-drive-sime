@@ -52,6 +52,8 @@ public static class CarFactory
         }
         wheelModel.gameObject.SetActive(false);
         body.centerOfMass = new Vector3(0, 0.05f, 0.1f);
+        controller.Initialize(body);
+        root.AddComponent<CarAudio>();
         return controller;
     }
 

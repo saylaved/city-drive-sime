@@ -23,8 +23,16 @@ public static class GameBuilder
         CreateMaterial("Assets/Resources/BaseLit.mat", false);
         CreateMaterial("Assets/Resources/BaseEmissive.mat", true);
         CreateGlass("Assets/Resources/BaseGlass.mat");
+        if (AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Sky.mat") == null)
+            AssetDatabase.CreateAsset(new Material(Shader.Find("Skybox/Procedural")), "Assets/Resources/Sky.mat");
+        UsePhysicalKeys();
+        DriveTest.Run();
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        // Fog in the saved scene keeps the fog shader variants in the build.
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        CityImporter.AddToScene();
         new GameObject("Game").AddComponent<GameBootstrap>();
         EditorSceneManager.SaveScene(scene, ScenePath);
         AssetDatabase.SaveAssets();
@@ -48,6 +56,14 @@ public static class GameBuilder
         if (Application.isBatchMode) EditorApplication.Exit(succeeded ? 0 : 1);
     }
 
+    // Key positions instead of letters, so WASD works with the Russian layout too.
+    static void UsePhysicalKeys()
+    {
+        var input = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/InputManager.asset")[0]);
+        input.FindProperty("m_UsePhysicalKeys").boolValue = true;
+        input.ApplyModifiedPropertiesWithoutUndo();
+    }
+
     static void SetupPipeline()
     {
         const string pipelinePath = "Assets/Generated/Pipeline.asset";
@@ -57,9 +73,11 @@ public static class GameBuilder
             var rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
             rendererData.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(
                 "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            rendererData.renderingMode = RenderingMode.ForwardPlus;
             AssetDatabase.CreateAsset(rendererData, "Assets/Generated/Renderer.asset");
             pipeline = UniversalRenderPipelineAsset.Create(rendererData);
-            pipeline.shadowDistance = 90f;
+            pipeline.shadowDistance = 110f;
+            pipeline.shadowCascadeCount = 3;
             pipeline.msaaSampleCount = 2;
             pipeline.supportsHDR = true;
             AssetDatabase.CreateAsset(pipeline, pipelinePath);
