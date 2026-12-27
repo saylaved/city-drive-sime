@@ -5,21 +5,24 @@ public class TrafficLight : MonoBehaviour
 {
     const float Green = 12f, Yellow = 3f, AllRed = 2f;
     const float Phase = Green + Yellow + AllRed;
-    const float EntryLine = -7f;
+    // Distance from the edge of the crossing road to the stop line and to the pole.
+    const float StopLine = 10.8f, PoleDistance = 10f;
 
     Vector3 center, direction, right;
-    float offset, previousAlong;
+    float offset, previousAlong, entryLine, laneEdge;
     Material redLamp, yellowLamp, greenLamp;
 
-    public void Setup(Vector3 crossing, Vector3 travelDirection, float timeOffset)
+    public void Setup(Vector3 crossing, Vector3 travelDirection, float timeOffset, float roadHalf, float crossingHalf)
     {
+        entryLine = -crossingHalf - StopLine + 2f;
+        laneEdge = roadHalf;
         center = crossing;
         direction = travelDirection;
         right = Vector3.Cross(Vector3.up, direction);
         offset = timeOffset + (Mathf.Abs(direction.x) > 0.5f ? Phase : 0f);
 
         // The pole stands on the right; its lamps face approaching drivers.
-        transform.position = center - direction * 7.5f + right * 7.2f;
+        transform.position = center - direction * (crossingHalf + PoleDistance) + right * (roadHalf + 0.9f);
         transform.rotation = Quaternion.LookRotation(-direction);
         Material metal = Shapes.Lit(new Color(0.12f, 0.13f, 0.14f));
         Shapes.Make(PrimitiveType.Cylinder, transform, new Vector3(0, 1.7f, 0), new Vector3(0.14f, 1.7f, 0.14f), metal, true);
@@ -51,8 +54,8 @@ public class TrafficLight : MonoBehaviour
         Vector3 relative = car.transform.position - center;
         float along = Vector3.Dot(relative, direction);
         float across = Vector3.Dot(relative, right);
-        bool crossed = previousAlong < EntryLine && along >= EntryLine && along < 0f;
-        if (red && crossed && across > 0f && across < 6f) car.AddPenalty("Проезд на красный свет", 5);
+        bool crossed = previousAlong < entryLine && along >= entryLine && along < 0f;
+        if (red && crossed && across > 0f && across < laneEdge) car.AddPenalty("Проезд на красный свет", 5);
         previousAlong = along;
     }
 }

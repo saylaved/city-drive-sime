@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 /// Starts the game: light, sky, city, car, camera and ambient sound.
 public class GameBootstrap : MonoBehaviour
 {
-    const float TreeDistance = 190f;
+    const float DetailDistance = 180f;
 
     Light sun;
     Material sky;
@@ -23,7 +23,7 @@ public class GameBootstrap : MonoBehaviour
         RenderSettings.sun = sun;
 
         CityBuilder.Build();
-        CarController car = CarFactory.Create(new Vector3(3f, 0.6f, -50f));
+        CarController car = CarFactory.Create(new Vector3(-222f, 0.6f, -195f));
         CreateCamera(car);
         CreatePostProcessing();
         CreateReflections();
@@ -38,10 +38,11 @@ public class GameBootstrap : MonoBehaviour
         var cameraObject = new GameObject("Camera");
         var view = cameraObject.AddComponent<Camera>();
         view.nearClipPlane = 0.08f;
-        view.farClipPlane = 700f;
+        cameraObject.tag = "MainCamera";
+        view.farClipPlane = 1300f;
         view.clearFlags = CameraClearFlags.Skybox;
         var distances = new float[32];
-        distances[CityBuilder.TreeLayer] = TreeDistance;
+        distances[CityBuilder.DetailLayer] = DetailDistance;
         view.layerCullDistances = distances;
         view.layerCullSpherical = true;
         view.GetUniversalAdditionalCameraData().renderPostProcessing = true;
@@ -108,7 +109,7 @@ public class GameBootstrap : MonoBehaviour
         RenderSettings.ambientGroundColor = night ? new Color(0.02f, 0.02f, 0.03f) : new Color(0.24f, 0.22f, 0.2f);
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogDensity = 0.0022f;
+        RenderSettings.fogDensity = 0.0013f;
         RenderSettings.fogColor = night ? new Color(0.02f, 0.025f, 0.045f) : new Color(0.66f, 0.74f, 0.82f);
         CityBuilder.SetNight(night);
         reflections.RenderProbe();
