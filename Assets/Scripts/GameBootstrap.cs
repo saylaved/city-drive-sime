@@ -11,6 +11,7 @@ public class GameBootstrap : MonoBehaviour
     Material sky;
     ReflectionProbe reflections;
     AudioSource dayAmbience, nightAmbience;
+    CarController car;
     bool night;
 
     void Start()
@@ -23,7 +24,7 @@ public class GameBootstrap : MonoBehaviour
         RenderSettings.sun = sun;
 
         CityBuilder.Build();
-        CarController car = CarFactory.Create(new Vector3(-222f, 0.6f, -195f));
+        car = CarFactory.Create(new Vector3(-222f, 0.6f, -195f));
         CreateCamera(car);
         CreatePostProcessing();
         CreateReflections();
@@ -104,14 +105,15 @@ public class GameBootstrap : MonoBehaviour
         sky.SetFloat("_Exposure", night ? 0.05f : 1.15f);
 
         RenderSettings.ambientMode = AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor = night ? new Color(0.06f, 0.07f, 0.12f) : new Color(0.5f, 0.58f, 0.7f);
-        RenderSettings.ambientEquatorColor = night ? new Color(0.05f, 0.05f, 0.08f) : new Color(0.42f, 0.44f, 0.46f);
+        RenderSettings.ambientSkyColor = night ? new Color(0.12f, 0.14f, 0.22f) : new Color(0.5f, 0.58f, 0.7f);
+        RenderSettings.ambientEquatorColor = night ? new Color(0.1f, 0.1f, 0.15f) : new Color(0.42f, 0.44f, 0.46f);
         RenderSettings.ambientGroundColor = night ? new Color(0.02f, 0.02f, 0.03f) : new Color(0.24f, 0.22f, 0.2f);
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
         RenderSettings.fogDensity = 0.0013f;
         RenderSettings.fogColor = night ? new Color(0.02f, 0.025f, 0.045f) : new Color(0.66f, 0.74f, 0.82f);
         CityBuilder.SetNight(night);
+        car.SetHeadlights(night);
         reflections.RenderProbe();
     }
 }

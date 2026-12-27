@@ -1,12 +1,14 @@
 using System;
 using UnityEngine;
 
-/// Front-wheel-drive car with an engine, clutch and manual or automatic gearbox.
+/// Rear-wheel-drive car with a V8, clutch and four-speed manual or automatic gearbox.
 public class CarController : MonoBehaviour
 {
-    const float IdleRpm = 850f, MaxRpm = 6500f, StallRpm = 450f;
-    const float FinalDrive = 3.9f, PeakTorque = 155f, SpeedLimit = 60f;
-    static readonly float[] Ratios = { 3.6f, 2.05f, 1.35f, 0.98f, 0.78f };
+    const float IdleRpm = 850f, MaxRpm = 5800f, StallRpm = 450f;
+    const float FinalDrive = 3.36f, PeakTorque = 400f, SpeedLimit = 60f;
+    // Wheel slip at which a careful driver would start to ease off the throttle.
+    const float SlipLimit = 0.35f;
+    static readonly float[] Ratios = { 2.52f, 1.88f, 1.46f, 1f };
 
     public static CarController Player { get; private set; }
 
@@ -106,8 +108,7 @@ public class CarController : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Q)) Shift(-1);
         if (Input.GetKeyDown(KeyCode.Z)) indicator = indicator == -1 ? 0 : -1;
         if (Input.GetKeyDown(KeyCode.X)) indicator = indicator == 1 ? 0 : 1;
-        if (Input.GetKeyDown(KeyCode.H))
-            foreach (Light lamp in headlights) lamp.enabled = !lamp.enabled;
+        if (Input.GetKeyDown(KeyCode.H)) SetHeadlights(!headlights[0].enabled);
         if (Input.GetKeyDown(KeyCode.T))
         {
             Automatic = !Automatic;
@@ -125,6 +126,11 @@ public class CarController : MonoBehaviour
             transform.SetPositionAndRotation(startPosition, Quaternion.identity);
             Gear = 0;
         }
+    }
+
+    public void SetHeadlights(bool on)
+    {
+        foreach (Light lamp in headlights) lamp.enabled = on;
     }
 
     void Shift(int step)
@@ -151,8 +157,8 @@ public class CarController : MonoBehaviour
         SpeedKmh = body.linearVelocity.magnitude * 3.6f;
         if (Automatic) ShiftAutomatically(dt);
 
-        float ratio = Gear == 0 ? 0f : Gear < 0 ? -3.4f : Ratios[Gear - 1];
-        float wheelRpm = (wheels[0].rpm + wheels[1].rpm) / 2f;
+        float ratio = Gear == 0 ? 0f : Gear < 0 ? -2.6f : Ratios[Gear - 1];
+        float wheelRpm = (wheels[2].rpm + wheels[3].rpm) / 2f;
         float drivenRpm = Mathf.Max(0f, wheelRpm * ratio * FinalDrive);
         float grip = Gear == 0 ? 0f : Automatic ? 1f : 1f - ClutchPedal;
         float freeRpm = EngineOn ? Mathf.Lerp(IdleRpm, MaxRpm * 0.75f, Throttle) : 0f;
@@ -169,7 +175,7 @@ public class CarController : MonoBehaviour
         float torque = 0f;
         if (EngineOn && Rpm < MaxRpm)
         {
-            float curve = Mathf.Clamp01(1f - Mathf.Pow((Rpm - 3800f) / 5200f, 2f));
+            float curve = Mathf.Clamp01(1f - Mathf.Pow((Rpm - 3200f) / 4600f, 2f));
             float creep = drivenRpm < IdleRpm ? 0.12f : 0f;
             torque = PeakTorque * curve * Mathf.Max(Throttle, creep);
         }
@@ -180,10 +186,13 @@ public class CarController : MonoBehaviour
         for (int i = 0; i < wheels.Length; i++)
         {
             bool front = i < 2;
-            wheels[i].motorTorque = front ? wheelTorque : 0f;
-            wheels[i].brakeTorque = brake * (front ? 1900f : 1100f) + (!front && Handbrake ? 2500f : 0f);
+            bool grounded = wheels[i].GetGroundHit(out WheelHit ground);
+            // Keys have no half-throttle, so excess torque fades as the wheel starts to spin.
+            float traction = Mathf.Clamp(SlipLimit / Mathf.Max(Mathf.Abs(ground.forwardSlip), 0.01f), 0.25f, 1f);
+            wheels[i].motorTorque = front ? 0f : wheelTorque * traction;
+            wheels[i].brakeTorque = brake * (front ? 2700f : 1500f) + (!front && Handbrake ? 3500f : 0f);
             wheels[i].steerAngle = front ? steer * 34f : 0f;
-            if (wheels[i].GetGroundHit(out WheelHit ground))
+            if (grounded)
                 slip = Mathf.Max(slip, Mathf.Abs(ground.forwardSlip) - 0.45f, Mathf.Abs(ground.sidewaysSlip) - 0.25f);
         }
         Skid = SpeedKmh > 5f ? Mathf.Clamp01(slip * 3f) : 0f;
@@ -195,8 +204,8 @@ public class CarController : MonoBehaviour
         shiftDelay -= dt;
         if (Gear < 1 || shiftDelay > 0f) return;
         int previous = Gear;
-        if (Rpm > Mathf.Lerp(2300f, 5400f, Throttle) && Gear < Ratios.Length) Gear++;
-        else if (Rpm < Mathf.Lerp(1300f, 2300f, Throttle) && Gear > 1) Gear--;
+        if (Rpm > Mathf.Lerp(2000f, 4900f, Throttle) && Gear < Ratios.Length) Gear++;
+        else if (Rpm < Mathf.Lerp(1200f, 2200f, Throttle) && Gear > 1) Gear--;
         if (Gear != previous) shiftDelay = 0.9f;
     }
 

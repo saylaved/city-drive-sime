@@ -73,7 +73,7 @@ public class StreetLamps : MonoBehaviour
             lamp.spotAngle = 140f;
             lamp.innerSpotAngle = 60f;
             lamp.range = 24f;
-            lamp.intensity = 80f;
+            lamp.intensity = 170f;
             lamp.color = new Color(1f, 0.82f, 0.58f);
             lamp.enabled = false;
             lights[i] = lamp;

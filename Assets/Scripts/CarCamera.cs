@@ -29,14 +29,14 @@ public class CarCamera : MonoBehaviour
         if (inside)
         {
             view.fieldOfView = 70f;
-            transform.position = car.TransformPoint(-0.36f, 0.93f, -0.27f);
+            transform.position = car.TransformPoint(-0.38f, 0.83f, -0.35f);
             transform.rotation = car.rotation * Quaternion.Euler(pitch + 3f, yaw, 0f);
             return;
         }
         view.fieldOfView = 58f;
         Quaternion orbit = Quaternion.Euler(pitch + 12f, car.eulerAngles.y + yaw, 0f);
         Vector3 focus = car.position + Vector3.up * 1.1f;
-        Vector3 wanted = focus - orbit * Vector3.forward * 6.5f;
+        Vector3 wanted = focus - orbit * Vector3.forward * 7.4f;
         transform.position = Vector3.Lerp(transform.position, wanted, 1f - Mathf.Exp(-10f * Time.deltaTime));
         transform.LookAt(focus);
     }
