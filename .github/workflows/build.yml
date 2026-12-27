@@ -52,3 +52,32 @@ jobs:
           name: Zarechye-Windows
           path: build/StandaloneWindows64
           if-no-files-found: error
+
+  check-game:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Zarechye-Windows
+          path: game
+
+      - name: Play the game with real key presses
+        shell: powershell
+        run: ./.github/smoke-test.ps1
+
+      # The screenshots replace the previous ones on a separate branch.
+      - name: Publish screenshots
+        if: always()
+        shell: bash
+        run: |
+          cd shots
+          git init -b screenshots
+          git add .
+          git -c user.name=github-actions -c user.email=actions@github.com commit -m "Screenshots of ${GITHUB_SHA}"
+          git push --force "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" screenshots
