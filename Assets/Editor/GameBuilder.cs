@@ -22,6 +22,7 @@ public static class GameBuilder
         SetupPipeline();
         CreateMaterial("Assets/Resources/BaseLit.mat", false);
         CreateMaterial("Assets/Resources/BaseEmissive.mat", true);
+        CreateGlass("Assets/Resources/BaseGlass.mat");
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         new GameObject("Game").AddComponent<GameBootstrap>();
@@ -84,6 +85,23 @@ public static class GameBuilder
             material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             material.SetColor("_EmissionColor", Color.white);
         }
+        AssetDatabase.CreateAsset(material, path);
+    }
+
+    static void CreateGlass(string path)
+    {
+        if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
+        var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        material.SetFloat("_Surface", 1f);
+        material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        material.SetFloat("_ZWrite", 0f);
+        material.SetFloat("_Cull", (float)CullMode.Off);
+        material.SetFloat("_Smoothness", 0.95f);
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.SetOverrideTag("RenderType", "Transparent");
+        material.renderQueue = (int)RenderQueue.Transparent;
+        material.SetShaderPassEnabled("ShadowCaster", false);
         AssetDatabase.CreateAsset(material, path);
     }
 

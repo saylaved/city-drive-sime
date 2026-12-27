@@ -29,7 +29,7 @@ public class CarCamera : MonoBehaviour
         if (inside)
         {
             view.fieldOfView = 70f;
-            transform.position = car.TransformPoint(-0.38f, 1.05f, -0.1f);
+            transform.position = car.TransformPoint(-0.36f, 0.93f, -0.27f);
             transform.rotation = car.rotation * Quaternion.Euler(pitch + 3f, yaw, 0f);
             return;
         }
