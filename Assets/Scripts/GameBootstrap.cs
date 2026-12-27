@@ -1,11 +1,16 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
-/// Builds the whole game world when the scene starts.
+/// Starts the game: light, sky, city, car, camera and ambient sound.
 public class GameBootstrap : MonoBehaviour
 {
+    const float TreeDistance = 190f;
+
     Light sun;
-    Camera view;
+    Material sky;
+    ReflectionProbe reflections;
+    AudioSource dayAmbience, nightAmbience;
     bool night;
 
     void Start()
@@ -13,20 +18,69 @@ public class GameBootstrap : MonoBehaviour
         sun = new GameObject("Sun").AddComponent<Light>();
         sun.type = LightType.Directional;
         sun.shadows = LightShadows.Soft;
+        sky = new Material(Resources.Load<Material>("Sky"));
+        RenderSettings.skybox = sky;
+        RenderSettings.sun = sun;
 
         CityBuilder.Build();
-        CarController car = CarFactory.Create(new Vector3(3f, 0.8f, -50f));
+        CarController car = CarFactory.Create(new Vector3(3f, 0.6f, -50f));
+        CreateCamera(car);
+        CreatePostProcessing();
+        CreateReflections();
+        gameObject.AddComponent<Hud>().car = car;
+        dayAmbience = CreateAmbience("city_day");
+        nightAmbience = CreateAmbience("city_night");
+        ApplyTime();
+    }
 
+    void CreateCamera(CarController car)
+    {
         var cameraObject = new GameObject("Camera");
-        view = cameraObject.AddComponent<Camera>();
+        var view = cameraObject.AddComponent<Camera>();
         view.nearClipPlane = 0.08f;
-        view.farClipPlane = 600f;
-        view.clearFlags = CameraClearFlags.SolidColor;
+        view.farClipPlane = 700f;
+        view.clearFlags = CameraClearFlags.Skybox;
+        var distances = new float[32];
+        distances[CityBuilder.TreeLayer] = TreeDistance;
+        view.layerCullDistances = distances;
+        view.layerCullSpherical = true;
+        view.GetUniversalAdditionalCameraData().renderPostProcessing = true;
         cameraObject.AddComponent<AudioListener>();
         cameraObject.AddComponent<CarCamera>().target = car;
-        gameObject.AddComponent<Hud>().car = car;
+    }
 
-        ApplyTime();
+    static void CreatePostProcessing()
+    {
+        var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+        profile.Add<Tonemapping>(true).mode.value = TonemappingMode.ACES;
+        var bloom = profile.Add<Bloom>(true);
+        bloom.threshold.value = 1.1f;
+        bloom.intensity.value = 0.3f;
+        profile.Add<ColorAdjustments>(true).postExposure.value = 0.35f;
+        var volume = new GameObject("Post processing").AddComponent<Volume>();
+        volume.isGlobal = true;
+        volume.profile = profile;
+    }
+
+    void CreateReflections()
+    {
+        reflections = new GameObject("Reflections").AddComponent<ReflectionProbe>();
+        reflections.transform.position = new Vector3(0, 6f, 0);
+        reflections.size = new Vector3(1000f, 200f, 1000f);
+        reflections.mode = ReflectionProbeMode.Realtime;
+        reflections.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
+        reflections.resolution = 128;
+        reflections.farClipPlane = 300f;
+    }
+
+    AudioSource CreateAmbience(string clip)
+    {
+        var source = gameObject.AddComponent<AudioSource>();
+        source.clip = Resources.Load<AudioClip>("Audio/" + clip);
+        source.loop = true;
+        source.volume = 0f;
+        source.Play();
+        return source;
     }
 
     void Update()
@@ -37,19 +91,27 @@ public class GameBootstrap : MonoBehaviour
             ApplyTime();
         }
         if (Input.GetKeyDown(KeyCode.Escape)) Application.Quit();
+        dayAmbience.volume = Mathf.MoveTowards(dayAmbience.volume, night ? 0f : 0.5f, 0.3f * Time.deltaTime);
+        nightAmbience.volume = Mathf.MoveTowards(nightAmbience.volume, night ? 0.6f : 0f, 0.3f * Time.deltaTime);
     }
 
     void ApplyTime()
     {
-        Color sky = night ? new Color(0.02f, 0.03f, 0.07f) : new Color(0.55f, 0.7f, 0.85f);
-        sun.transform.rotation = Quaternion.Euler(night ? 60f : 38f, -35f, 0f);
-        sun.intensity = night ? 0.12f : 1.4f;
+        sun.transform.rotation = Quaternion.Euler(night ? 55f : 40f, -35f, 0f);
+        sun.intensity = night ? 0.08f : 1.6f;
         sun.color = night ? new Color(0.6f, 0.7f, 1f) : new Color(1f, 0.94f, 0.84f);
-        view.backgroundColor = sky;
-        RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = night ? new Color(0.08f, 0.09f, 0.14f) : new Color(0.42f, 0.46f, 0.52f);
-        RenderSettings.fog = false;
-        CityBuilder.Windows.SetColor("_EmissionColor", night ? new Color(1.6f, 1.1f, 0.5f) : Color.black);
+        sky.SetFloat("_Exposure", night ? 0.05f : 1.15f);
+
+        RenderSettings.ambientMode = AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = night ? new Color(0.06f, 0.07f, 0.12f) : new Color(0.5f, 0.58f, 0.7f);
+        RenderSettings.ambientEquatorColor = night ? new Color(0.05f, 0.05f, 0.08f) : new Color(0.42f, 0.44f, 0.46f);
+        RenderSettings.ambientGroundColor = night ? new Color(0.02f, 0.02f, 0.03f) : new Color(0.24f, 0.22f, 0.2f);
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogDensity = 0.0022f;
+        RenderSettings.fogColor = night ? new Color(0.02f, 0.025f, 0.045f) : new Color(0.66f, 0.74f, 0.82f);
+        CityBuilder.SetNight(night);
+        reflections.RenderProbe();
     }
 }
 

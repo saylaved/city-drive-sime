@@ -23,6 +23,17 @@ jobs:
           path: Library
           key: Library-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}
 
+      # Shows C# compile errors and exceptions in the run summary.
+      - name: Register error patterns
+        run: |
+          cat > "$RUNNER_TEMP/unity.json" <<'EOF'
+          {"problemMatcher": [
+            {"owner": "csharp", "pattern": [{"regexp": "^(Assets/.+)\\((\\d+),(\\d+)\\): (error) (CS\\d+): (.+)$", "file": 1, "line": 2, "column": 3, "severity": 4, "code": 5, "message": 6}]},
+            {"owner": "exception", "severity": "error", "pattern": [{"regexp": "^(\\w*Exception: .+)$", "message": 1}]}
+          ]}
+          EOF
+          echo "::add-matcher::$RUNNER_TEMP/unity.json"
+
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
